@@ -1,0 +1,106 @@
+
+import type { FormEvent } from "react";
+import type { Book, Borrowing } from "../types";
+
+interface BorrowingFormProps {
+  books: Book[];
+  onBorrow: (borrowing: Borrowing) => void;
+}
+
+function BorrowingForm({ books, onBorrow }: BorrowingFormProps) {
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    const formData = new FormData(e.currentTarget);
+
+    const borrowing: Borrowing = {
+      id: Date.now(),
+      bookId: Number(formData.get("bookId")),
+      borrowerName: String(formData.get("borrowerName")),
+      borrowerId: String(formData.get("borrowerId")),
+      borrowDate: String(formData.get("borrowDate")),
+      returnDate: String(formData.get("returnDate")),
+      status: "Borrowed",
+    };
+
+    onBorrow(borrowing);
+    e.currentTarget.reset();
+  };
+
+  const availableBooks = books.filter(
+    (book) => book.availableCopies > 0
+  );
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      className="bg-white border p-5 rounded-md mb-6"
+    >
+      <h3 className="font-semibold mb-4">Borrow a Book</h3>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <select
+          required
+          name="bookId"
+          defaultValue=""
+          className="border p-2 rounded-md"
+        >
+          <option value="" disabled>
+            Select Book
+          </option>
+
+          {availableBooks.map((book) => (
+            <option key={book.id} value={book.id}>
+              {book.title} ({book.availableCopies} available)
+            </option>
+          ))}
+        </select>
+
+        <input
+          required
+          name="borrowerName"
+          placeholder="Borrower's Name"
+          className="border p-2 rounded-md"
+        />
+
+        <input
+          required
+          name="borrowerId"
+          placeholder="Borrower ID"
+          className="border p-2 rounded-md"
+        />
+
+        <input
+          required
+          type="date"
+          name="borrowDate"
+          className="border p-2 rounded-md"
+        />
+
+        <input
+          required
+          type="date"
+          name="returnDate"
+          min={undefined}
+          className="border p-2 rounded-md"
+        />
+      </div>
+
+      <button
+        type="submit"
+        disabled={availableBooks.length === 0}
+        className="bg-blue-600 text-white px-5 py-2 rounded-md mt-4 disabled:bg-gray-400"
+      >
+        Borrow Book
+      </button>
+
+      {availableBooks.length === 0 && (
+        <p className="text-sm text-red-600 mt-3">
+          No books are currently available.
+        </p>
+      )}
+    </form>
+  );
+}
+
+export default BorrowingForm;
