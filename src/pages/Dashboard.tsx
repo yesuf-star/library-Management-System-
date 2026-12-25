@@ -1,70 +1,17 @@
 
 import type { Book, Borrowing } from "../types";
 
-function Dashboard() {
-  // Sample books
-  const books: Book[] = [
-    {
-      id: 1,
-      title: "Introduction to Programming",
-      author: "John Smith",
-      isbn: "978100000001",
-      category: "Programming",
-      publisher: "Tech Books",
-      publicationYear: 2023,
-      quantity: 5,
-      availableCopies: 3,
-    },
-    {
-      id: 2,
-      title: "Database Management",
-      author: "David Brown",
-      isbn: "978100000002",
-      category: "Database",
-      publisher: "Academic Press",
-      publicationYear: 2022,
-      quantity: 4,
-      availableCopies: 2,
-    },
-    {
-      id: 3,
-      title: "Web Development",
-      author: "James Wilson",
-      isbn: "978100000003",
-      category: "Programming",
-      publisher: "Learning House",
-      publicationYear: 2024,
-      quantity: 3,
-      availableCopies: 3,
-    },
-  ];
+interface DashboardProps {
+  books: Book[];
+  borrowings: Borrowing[];
+}
 
-  // Sample borrowing records
-  const borrowings: Borrowing[] = [
-    {
-      id: 1,
-      bookId: 1,
-      borrowerName: "Abebe Kebede",
-      borrowerId: "STU001",
-      borrowDate: "2026-12-20",
-      returnDate: "2026-12-30",
-      status: "Borrowed",
-    },
-    {
-      id: 2,
-      bookId: 2,
-      borrowerName: "Sara Ahmed",
-      borrowerId: "STU002",
-      borrowDate: "2026-12-18",
-      returnDate: "2026-12-28",
-      status: "Borrowed",
-    },
-  ];
+function Dashboard({ books, borrowings }: DashboardProps) {
+  const today = new Date().toISOString().split("T")[0];
 
-  // Calculate dashboard statistics
   const totalBooks = books.reduce(
     (total, book) => total + book.quantity,
-0
+    0
   );
 
   const availableBooks = books.reduce(
@@ -76,6 +23,19 @@ function Dashboard() {
 
   const totalBorrowings = borrowings.length;
 
+  const overdueBorrowings = borrowings.filter(
+    (item) =>
+      item.status !== "Returned" && item.returnDate < today
+  );
+
+  const recentBorrowings = [...borrowings]
+    .sort(
+      (a, b) =>
+        new Date(b.borrowDate).getTime() -
+        new Date(a.borrowDate).getTime()
+    )
+    .slice(0, 5);
+
   return (
     <div>
       <h2 className="text-2xl font-semibold text-gray-800">
@@ -86,9 +46,8 @@ function Dashboard() {
         Welcome to the Library Management System.
       </p>
 
-      {/* Statistics Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-
+      {/* Statistics */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <div className="bg-white border rounded-md p-5">
           <h3 className="text-gray-500">Total Books</h3>
           <p className="text-2xl font-semibold mt-2">
@@ -117,6 +76,94 @@ function Dashboard() {
           </p>
         </div>
 
+        <div className="bg-white border rounded-md p-5">
+          <h3 className="text-gray-500">Overdue Records</h3>
+          <p className="text-2xl font-semibold text-red-600 mt-2">
+            {overdueBorrowings.length}
+          </p>
+        </div>
+      </div>
+
+      {/* Recent Borrowing Activities */}
+      <div className="mt-8">
+        <h3 className="text-xl font-semibold mb-4">
+          Recent Borrowing Activities
+        </h3>
+
+        <div className="bg-white border rounded-md overflow-x-auto">
+          <table className="w-full text-left">
+            <thead className="bg-gray-100">
+              <tr>
+                <th className="p-3">Book</th>
+                <th className="p-3">Borrower</th>
+                <th className="p-3">Borrow Date</th>
+                <th className="p-3">Return Date</th>
+                <th className="p-3">Status</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {recentBorrowings.map((item) => {
+                const book = books.find(
+                  (b) => b.id === item.bookId
+                );
+
+                const isOverdue =
+                  item.status !== "Returned" &&
+                  item.returnDate < today;
+
+                const status = isOverdue
+                  ? "Overdue"
+                  : item.status;
+
+                return (
+                  <tr key={item.id} className="border-t">
+                    <td className="p-3">
+                      {book ? book.title : "Book not found"}
+                    </td>
+
+                    <td className="p-3">
+                      {item.borrowerName}
+                    </td>
+
+                    <td className="p-3">
+                      {item.borrowDate}
+                    </td>
+
+                    <td className="p-3">
+                      {item.returnDate}
+                    </td>
+
+                    <td className="p-3">
+                      <span
+                        className={
+                          status === "Returned"
+                            ? "text-green-600"
+                            : status === "Overdue"
+                              ? "text-red-600"
+                              : "text-orange-600"
+                        }
+                      >
+                        {status}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
+
+              {recentBorrowings.length === 0 && (
+                <tr>
+                  <td
+                    colSpan={5}
+                    className="text-center p-5 text-gray-500"
+                  >
+                    No borrowing activities yet.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );
