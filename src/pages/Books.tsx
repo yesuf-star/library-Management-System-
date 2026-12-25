@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import type { Book } from "../types";
+import type { Book, Borrowing } from "../types";
 
 import BookForm from "../components/BookForm";
 import BookTable from "../components/BookTable";
@@ -8,9 +8,10 @@ import BookTable from "../components/BookTable";
 interface BooksProps {
   books: Book[];
   setBooks: (books: Book[]) => void;
+  borrowings: Borrowing[];
 }
 
-function Books({ books, setBooks }: BooksProps) {
+function Books({ books, setBooks, borrowings }: BooksProps) {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
   const [showForm, setShowForm] = useState(false);
@@ -24,6 +25,15 @@ function Books({ books, setBooks }: BooksProps) {
         )
       );
     } else {
+      const duplicateISBN = books.some(
+        (item) => item.isbn === book.isbn
+      );
+
+      if (duplicateISBN) {
+        alert("A book with this ISBN already exists.");
+        return;
+      }
+
       setBooks([...books, book]);
     }
 
@@ -36,6 +46,16 @@ function Books({ books, setBooks }: BooksProps) {
   };
 
   const handleDelete = (id: number) => {
+    const hasActiveBorrowing = borrowings.some(
+      (item) =>
+        item.bookId === id && item.status === "Borrowed"
+    );
+
+    if (hasActiveBorrowing) {
+      alert("This book cannot be deleted because it is currently borrowed.");
+      return;
+    }
+
     const confirmed = window.confirm(
       "Are you sure you want to delete this book?"
     );

@@ -1,5 +1,5 @@
 
-import { useState, } from "react";
+import { useState } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import Navbar from "./components/Navbar";
@@ -71,6 +71,7 @@ function App() {
                   <Books
                     books={books}
                     setBooks={setBooks}
+                    borrowings={borrowings}
                   />
                 }
               />
