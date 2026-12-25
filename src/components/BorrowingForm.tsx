@@ -1,4 +1,5 @@
 
+import { useState } from "react";
 import type { FormEvent } from "react";
 import type { Book, Borrowing } from "../types";
 
@@ -8,6 +9,8 @@ interface BorrowingFormProps {
 }
 
 function BorrowingForm({ books, onBorrow }: BorrowingFormProps) {
+  const [borrowDate, setBorrowDate] = useState("");
+
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -25,6 +28,7 @@ function BorrowingForm({ books, onBorrow }: BorrowingFormProps) {
 
     onBorrow(borrowing);
     e.currentTarget.reset();
+    setBorrowDate("");
   };
 
   const availableBooks = books.filter(
@@ -74,6 +78,8 @@ function BorrowingForm({ books, onBorrow }: BorrowingFormProps) {
           required
           type="date"
           name="borrowDate"
+          value={borrowDate}
+          onChange={(e) => setBorrowDate(e.target.value)}
           className="border p-2 rounded-md"
         />
 
@@ -81,7 +87,7 @@ function BorrowingForm({ books, onBorrow }: BorrowingFormProps) {
           required
           type="date"
           name="returnDate"
-          min={undefined}
+          min={borrowDate || undefined}
           className="border p-2 rounded-md"
         />
       </div>

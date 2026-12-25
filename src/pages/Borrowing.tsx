@@ -17,6 +17,22 @@ function BorrowingPage({
   borrowings,
   setBorrowings,
 }: BorrowingProps) {
+  const today = new Date().toISOString().split("T")[0];
+
+  const updatedBorrowings = borrowings.map((item) => {
+    if (
+      item.status === "Borrowed" &&
+      item.returnDate < today
+    ) {
+      return {
+        ...item,
+        status: "Overdue" as const,
+      };
+    }
+
+    return item;
+  });
+
   const handleBorrow = (borrowing: Borrowing) => {
     const book = books.find(
       (item) => item.id === borrowing.bookId
@@ -27,7 +43,7 @@ function BorrowingPage({
       return;
     }
 
-    setBorrowings([...borrowings, borrowing]);
+    setBorrowings([...updatedBorrowings, borrowing]);
 
     setBooks(
       books.map((item) =>
@@ -44,15 +60,17 @@ function BorrowingPage({
   const handleReturn = (borrowing: Borrowing) => {
     if (borrowing.status === "Returned") return;
 
-    const today = new Date().toISOString().split("T")[0];
+    const actualReturnDate = new Date()
+      .toISOString()
+      .split("T")[0];
 
     setBorrowings(
-      borrowings.map((item) =>
+      updatedBorrowings.map((item) =>
         item.id === borrowing.id
           ? {
               ...item,
               status: "Returned",
-              actualReturnDate: today,
+              actualReturnDate,
             }
           : item
       )
@@ -83,7 +101,7 @@ function BorrowingPage({
 
       <BorrowingTable
         books={books}
-        borrowings={borrowings}
+        borrowings={updatedBorrowings}
         onReturn={handleReturn}
       />
     </div>
