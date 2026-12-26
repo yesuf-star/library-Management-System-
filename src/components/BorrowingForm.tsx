@@ -74,22 +74,32 @@ function BorrowingForm({ books, onBorrow }: BorrowingFormProps) {
           className="border p-2 rounded-md"
         />
 
-        <input
-          required
-          type="date"
-          name="borrowDate"
-          value={borrowDate}
-          onChange={(e) => setBorrowDate(e.target.value)}
-          className="border p-2 rounded-md"
-        />
+       <div>
+  <label className="block text-sm font-medium text-gray-700 mb-1">
+    Borrow Date
+  </label>
+  <input
+    required
+    type="date"
+    name="borrowDate"
+    value={borrowDate}
+    onChange={(e) => setBorrowDate(e.target.value)}
+    className="w-full border p-2 rounded-md"
+  />
+</div>
 
-        <input
-          required
-          type="date"
-          name="returnDate"
-          min={borrowDate || undefined}
-          className="border p-2 rounded-md"
-        />
+<div>
+  <label className="block text-sm font-medium text-gray-700 mb-1">
+    Expected Return Date
+  </label>
+  <input
+    required
+    type="date"
+    name="returnDate"
+    min={borrowDate || undefined}
+    className="w-full border p-2 rounded-md"
+  />
+</div>
       </div>
 
       <button

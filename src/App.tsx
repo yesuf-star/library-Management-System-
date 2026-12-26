@@ -62,7 +62,12 @@ function App() {
             <Routes>
               <Route
                 path="/"
-                element={<Dashboard />}
+                element={
+                  <Dashboard
+                    books={books}
+                    borrowings={borrowings}
+                  />
+                }
               />
 
               <Route
