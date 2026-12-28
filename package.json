@@ -1,0 +1,16 @@
+
+{
+  "name": "library-mgt-system",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm --dir frontend dev",
+    "build": "pnpm --dir frontend build",
+    "lint": "pnpm --dir frontend lint",
+    "dev:backend": "php -S localhost:8000 -t backend",
+    "dev:all": "concurrently \"pnpm dev\" \"pnpm dev:backend\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
